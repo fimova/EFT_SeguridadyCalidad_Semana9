@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.duoc.backend</a> &gt; <span class="el_source">PatientMapper.java</span></div><h1>PatientMapper.java</h1><pre class="source lang-java linenums">package com.duoc.backend;
+
+<span class="nc" id="L3">public class PatientMapper {</span>
+
+    public static Patient toEntity(PatientDTO dto) {
+<span class="fc" id="L6">        Patient p = new Patient();</span>
+<span class="fc" id="L7">        p.setId(dto.getId());</span>
+<span class="fc" id="L8">        p.setName(dto.getName());</span>
+<span class="fc" id="L9">        p.setSpecies(dto.getSpecies());</span>
+<span class="fc" id="L10">        p.setBreed(dto.getBreed());</span>
+<span class="fc" id="L11">        p.setAge(dto.getAge());</span>
+<span class="fc" id="L12">        p.setOwner(dto.getOwner());</span>
+<span class="fc" id="L13">        return p;</span>
+    }
+
+    public static PatientDTO toDTO(Patient entity) {
+<span class="fc" id="L17">        PatientDTO dto = new PatientDTO();</span>
+<span class="fc" id="L18">        dto.setId(entity.getId());</span>
+<span class="fc" id="L19">        dto.setName(entity.getName());</span>
+<span class="fc" id="L20">        dto.setSpecies(entity.getSpecies());</span>
+<span class="fc" id="L21">        dto.setBreed(entity.getBreed());</span>
+<span class="fc" id="L22">        dto.setAge(entity.getAge());</span>
+<span class="fc" id="L23">        dto.setOwner(entity.getOwner());</span>
+<span class="fc" id="L24">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

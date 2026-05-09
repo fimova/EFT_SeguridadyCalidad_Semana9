@@ -1,0 +1,124 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_DB: miapp
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U usuario -d miapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: backend_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/miapp
+      SPRING_DATASOURCE_USERNAME: usuario
+      SPRING_DATASOURCE_PASSWORD: password
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend_app
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8080
+      JWT_COOKIE_SECURE: "false"
+      JWT_COOKIE_MAX_AGE_SECONDS: 3600
+      JWT_COOKIE_SAME_SITE: Lax
+    ports:
+      - "8081:8081"
+    networks:
+      - app-network
+
+
+  # =========================
+  # SONARQUBE (DESACTIVADO)
+  # =========================
+
+  # sonar_db:
+  #   image: postgres:15
+  #   container_name: sonar_db
+  #   environment:
+  #     POSTGRES_DB: sonar
+  #     POSTGRES_USER: sonar
+  #     POSTGRES_PASSWORD: sonar
+  #   volumes:
+  #     - sonar_db_data:/var/lib/postgresql/data
+  #   networks:
+  #     - app-network
+
+  # sonarqube:
+  #   image: sonarqube:community
+  #   container_name: sonarqube
+  #   depends_on:
+  #     sonar_db:
+  #       condition: service_healthy
+  #   ports:
+  #     - "9000:9000"
+  #   environment:
+  #     SONAR_JDBC_URL: jdbc:postgresql://sonar_db:5432/sonar
+  #     SONAR_JDBC_USERNAME: sonar
+  #     SONAR_JDBC_PASSWORD: sonar
+  #     SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+  #   volumes:
+  #     - sonarqube_data:/opt/sonarqube/data
+  #     - sonarqube_extensions:/opt/sonarqube/extensions
+  #     - sonarqube_logs:/opt/sonarqube/logs
+  #   networks:
+  #     - app-network
+
+
+  # ===========================
+  # OPENVAS / GVM - DESACTIVADO
+  # ===========================
+
+  # openvas:
+  #  image: immauss/openvas
+  #  container_name: openvas
+  #  ports:
+  #    - "9392:9392"
+  #  volumes:
+  #    - openvas_data:/data
+  #  environment:
+  #    - GVMD_USERNAME=admin
+  #    - GVMD_PASSWORD=admin
+  #  networks:
+  #    - app-network
+  #  cap_add:
+  #    - NET_ADMIN
+  #    - NET_RAW
+  #  shm_size: "1gb"
+  #  restart: unless-stopped
+
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+#  openvas_data:

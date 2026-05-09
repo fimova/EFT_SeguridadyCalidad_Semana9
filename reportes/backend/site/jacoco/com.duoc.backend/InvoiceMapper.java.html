@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InvoiceMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.duoc.backend</a> &gt; <span class="el_source">InvoiceMapper.java</span></div><h1>InvoiceMapper.java</h1><pre class="source lang-java linenums">package com.duoc.backend;
+
+import java.util.List;
+
+<span class="nc" id="L5">public class InvoiceMapper {</span>
+
+    public static InvoiceDTO toDTO(Invoice invoice) {
+<span class="pc bpc" id="L8" title="1 of 2 branches missed.">        if (invoice == null) return null;</span>
+
+<span class="pc bpc" id="L10" title="1 of 2 branches missed.">        List&lt;InvoiceLineItemDTO&gt; items = invoice.getItems() == null ? List.of() :</span>
+<span class="fc" id="L11">                invoice.getItems().stream()</span>
+<span class="fc" id="L12">                        .map(item -&gt; new InvoiceLineItemDTO(</span>
+<span class="fc" id="L13">                                item.getId(),</span>
+<span class="fc" id="L14">                                item.getType().name(),</span>
+<span class="fc" id="L15">                                item.getDescription(),</span>
+<span class="fc" id="L16">                                item.getQuantity(),</span>
+<span class="fc" id="L17">                                item.getUnitPrice()</span>
+                        ))
+<span class="fc" id="L19">                        .toList();</span>
+
+<span class="fc" id="L21">        return new InvoiceDTO(</span>
+<span class="fc" id="L22">                invoice.getId(),</span>
+<span class="fc" id="L23">                invoice.getAppointmentId(),</span>
+<span class="fc" id="L24">                invoice.getIssueDate(),</span>
+<span class="fc" id="L25">                invoice.getVatRate(),</span>
+<span class="fc" id="L26">                invoice.getSubtotal(),</span>
+<span class="fc" id="L27">                invoice.getVatAmount(),</span>
+<span class="fc" id="L28">                invoice.getTotal(),</span>
+<span class="fc" id="L29">                invoice.getNotes(),</span>
+                items
+        );
+    }
+
+    public static Invoice toEntity(InvoiceDTO dto) {
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (dto == null) return null;</span>
+
+<span class="fc" id="L37">        Invoice invoice = new Invoice();</span>
+<span class="fc" id="L38">        invoice.setId(dto.getId());</span>
+<span class="fc" id="L39">        invoice.setAppointmentId(dto.getAppointmentId());</span>
+<span class="fc" id="L40">        invoice.setIssueDate(dto.getIssueDate());</span>
+<span class="fc" id="L41">        invoice.setVatRate(dto.getVatRate());</span>
+<span class="fc" id="L42">        invoice.setNotes(dto.getNotes());</span>
+
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (dto.getItems() != null) {</span>
+<span class="fc" id="L45">            List&lt;InvoiceLineItem&gt; items = dto.getItems().stream()</span>
+<span class="fc" id="L46">                    .map(i -&gt; {</span>
+<span class="fc" id="L47">                        InvoiceLineItem item = new InvoiceLineItem();</span>
+<span class="fc" id="L48">                        item.setId(i.getId());</span>
+<span class="fc" id="L49">                        item.setType(InvoiceLineItemType.valueOf(i.getType()));</span>
+<span class="fc" id="L50">                        item.setDescription(i.getDescription());</span>
+<span class="fc" id="L51">                        item.setQuantity(i.getQuantity());</span>
+<span class="fc" id="L52">                        item.setUnitPrice(i.getUnitPrice());</span>
+<span class="fc" id="L53">                        item.setInvoice(invoice); // 🔥 importante</span>
+<span class="fc" id="L54">                        return item;</span>
+                    })
+<span class="fc" id="L56">                    .toList();</span>
+
+<span class="fc" id="L58">            invoice.setItems(items);</span>
+        }
+
+<span class="fc" id="L61">        return invoice;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

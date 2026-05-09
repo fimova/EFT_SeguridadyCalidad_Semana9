@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JWTAuthorizationFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.duoc.backend</a> &gt; <span class="el_source">JWTAuthorizationFilter.java</span></div><h1>JWTAuthorizationFilter.java</h1><pre class="source lang-java linenums">package com.duoc.backend;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.crypto.SecretKey;
+
+@Component
+<span class="fc" id="L24">public class JWTAuthorizationFilter extends OncePerRequestFilter {</span>
+
+    @Value(&quot;${jwt.secret}&quot;)
+    private String jwtSecret;
+
+    private Claims extractClaims(HttpServletRequest request) {
+
+<span class="fc" id="L31">        String header = request.getHeader(Constants.HEADER_AUTHORIZACION_KEY);</span>
+
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">        if (header == null || !header.startsWith(Constants.TOKEN_BEARER_PREFIX)) {</span>
+<span class="nc" id="L34">            throw new JwtException(&quot;Missing token&quot;);</span>
+        }
+
+<span class="fc" id="L37">        String token = header.replace(Constants.TOKEN_BEARER_PREFIX, &quot;&quot;);</span>
+
+<span class="fc" id="L39">        return Jwts.parser()</span>
+<span class="fc" id="L40">                .verifyWith((SecretKey) Constants.getSigningKey(jwtSecret))</span>
+<span class="fc" id="L41">                .build()</span>
+<span class="fc" id="L42">                .parseSignedClaims(token)</span>
+<span class="fc" id="L43">                .getPayload();</span>
+    }
+
+    private void setAuthentication(Claims claims) {
+
+<span class="fc" id="L48">        List&lt;String&gt; authorities = (List&lt;String&gt;) claims.get(&quot;authorities&quot;);</span>
+
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (authorities == null) {</span>
+<span class="nc" id="L51">            SecurityContextHolder.clearContext();</span>
+<span class="nc" id="L52">            return;</span>
+        }
+
+<span class="fc" id="L55">        UsernamePasswordAuthenticationToken auth =</span>
+                new UsernamePasswordAuthenticationToken(
+<span class="fc" id="L57">                        claims.getSubject(),</span>
+                        null,
+<span class="fc" id="L59">                        authorities.stream()</span>
+<span class="fc" id="L60">                                .map(SimpleGrantedAuthority::new)</span>
+<span class="fc" id="L61">                                .toList()</span>
+                );
+
+<span class="fc" id="L64">        SecurityContextHolder.getContext().setAuthentication(auth);</span>
+<span class="fc" id="L65">    }</span>
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
+
+        try {
+
+<span class="fc" id="L75">            String header =</span>
+<span class="fc" id="L76">                    request.getHeader(Constants.HEADER_AUTHORIZACION_KEY);</span>
+
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (header != null &amp;&amp;</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                    header.startsWith(Constants.TOKEN_BEARER_PREFIX)) {</span>
+
+<span class="fc" id="L81">                Claims claims = extractClaims(request);</span>
+<span class="fc" id="L82">                setAuthentication(claims);</span>
+
+<span class="fc" id="L84">            } else {</span>
+
+<span class="fc" id="L86">                SecurityContextHolder.clearContext();</span>
+            }
+
+<span class="fc" id="L89">            filterChain.doFilter(request, response);</span>
+
+<span class="fc" id="L91">        } catch (JwtException e) {</span>
+
+<span class="fc" id="L93">            SecurityContextHolder.clearContext();</span>
+<span class="fc" id="L94">            response.setStatus(HttpServletResponse.SC_FORBIDDEN);</span>
+<span class="fc" id="L95">        }</span>
+<span class="fc" id="L96">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

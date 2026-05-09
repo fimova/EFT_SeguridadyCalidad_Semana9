@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InvoiceDTO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.duoc.backend</a> &gt; <span class="el_source">InvoiceDTO.java</span></div><h1>InvoiceDTO.java</h1><pre class="source lang-java linenums">package com.duoc.backend;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+public class InvoiceDTO {
+
+    private Integer id;
+    private Integer appointmentId;
+    private LocalDate issueDate;
+    private BigDecimal vatRate;
+    private BigDecimal subtotal;
+    private BigDecimal vatAmount;
+    private BigDecimal total;
+    private String notes;
+
+    private List&lt;InvoiceLineItemDTO&gt; items;
+
+<span class="fc" id="L20">    public InvoiceDTO() {}</span>
+
+    public InvoiceDTO(Integer id, Integer appointmentId, LocalDate issueDate,
+                      BigDecimal vatRate, BigDecimal subtotal,
+                      BigDecimal vatAmount, BigDecimal total,
+<span class="fc" id="L25">                      String notes, List&lt;InvoiceLineItemDTO&gt; items) {</span>
+<span class="fc" id="L26">        this.id = id;</span>
+<span class="fc" id="L27">        this.appointmentId = appointmentId;</span>
+<span class="fc" id="L28">        this.issueDate = issueDate;</span>
+<span class="fc" id="L29">        this.vatRate = vatRate;</span>
+<span class="fc" id="L30">        this.subtotal = subtotal;</span>
+<span class="fc" id="L31">        this.vatAmount = vatAmount;</span>
+<span class="fc" id="L32">        this.total = total;</span>
+<span class="fc" id="L33">        this.notes = notes;</span>
+<span class="fc" id="L34">        this.items = items;</span>
+<span class="fc" id="L35">    }</span>
+
+ public Integer getId() {
+<span class="fc" id="L38">        return id;</span>
+    }
+
+    public void setId(Integer id) {
+<span class="nc" id="L42">        this.id = id;</span>
+<span class="nc" id="L43">    }</span>
+
+    public Integer getAppointmentId() {
+<span class="fc" id="L46">        return appointmentId;</span>
+    }
+
+    public void setAppointmentId(Integer appointmentId) {
+<span class="nc" id="L50">        this.appointmentId = appointmentId;</span>
+<span class="nc" id="L51">    }</span>
+
+    public LocalDate getIssueDate() {
+<span class="fc" id="L54">        return issueDate;</span>
+    }
+
+    public void setIssueDate(LocalDate issueDate) {
+<span class="fc" id="L58">        this.issueDate = issueDate;</span>
+<span class="fc" id="L59">    }</span>
+
+    public BigDecimal getVatRate() {
+<span class="fc" id="L62">        return vatRate;</span>
+    }
+
+    public void setVatRate(BigDecimal vatRate) {
+<span class="fc" id="L66">        this.vatRate = vatRate;</span>
+<span class="fc" id="L67">    }</span>
+
+    public BigDecimal getSubtotal() {
+<span class="nc" id="L70">        return subtotal;</span>
+    }
+
+    public void setSubtotal(BigDecimal subtotal) {
+<span class="nc" id="L74">        this.subtotal = subtotal;</span>
+<span class="nc" id="L75">    }</span>
+
+    public BigDecimal getVatAmount() {
+<span class="nc" id="L78">        return vatAmount;</span>
+    }
+
+    public void setVatAmount(BigDecimal vatAmount) {
+<span class="nc" id="L82">        this.vatAmount = vatAmount;</span>
+<span class="nc" id="L83">    }</span>
+
+    public BigDecimal getTotal() {
+<span class="nc" id="L86">        return total;</span>
+    }
+
+    public void setTotal(BigDecimal total) {
+<span class="nc" id="L90">        this.total = total;</span>
+<span class="nc" id="L91">    }</span>
+
+    public String getNotes() {
+<span class="fc" id="L94">        return notes;</span>
+    }
+
+    public void setNotes(String notes) {
+<span class="nc" id="L98">        this.notes = notes;</span>
+<span class="nc" id="L99">    }</span>
+
+    public List&lt;InvoiceLineItemDTO&gt; getItems() {
+<span class="fc" id="L102">    return items;</span>
+}
+
+    public void setItems(List&lt;InvoiceLineItemDTO&gt; items) {
+<span class="fc" id="L106">        this.items = items;</span>
+<span class="fc" id="L107">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

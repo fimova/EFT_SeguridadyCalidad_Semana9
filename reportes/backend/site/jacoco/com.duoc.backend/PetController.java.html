@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PetController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.duoc.backend</a> &gt; <span class="el_source">PetController.java</span></div><h1>PetController.java</h1><pre class="source lang-java linenums">package com.duoc.backend;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@RestController
+<span class="fc" id="L21">public class PetController {</span>
+
+    @Autowired
+    private PetRepository petRepository;
+
+    @PostMapping(&quot;/pets&quot;)
+    public ResponseEntity&lt;?&gt; createPet(@RequestBody PetDTO dto) {
+        try {
+<span class="fc" id="L29">            Pet pet = PetMapper.toEntity(dto);</span>
+<span class="fc" id="L30">            Pet saved = petRepository.save(pet);</span>
+<span class="fc" id="L31">            return ResponseEntity.status(HttpStatus.CREATED)</span>
+<span class="fc" id="L32">                    .body(PetMapper.toDTO(saved));</span>
+<span class="fc" id="L33">        } catch (Exception e) {</span>
+<span class="fc" id="L34">            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L35">            error.put(&quot;message&quot;, &quot;Error al registrar mascota: &quot; + e.getMessage());</span>
+<span class="fc" id="L36">            return ResponseEntity.badRequest().body(error);</span>
+        }
+    }
+
+    @GetMapping(&quot;/pets&quot;)
+    public ResponseEntity&lt;List&lt;PetDTO&gt;&gt; getAllPets() {
+        try {
+<span class="fc" id="L43">            List&lt;PetDTO&gt; pets = ((List&lt;Pet&gt;) petRepository.findAll())</span>
+<span class="fc" id="L44">                    .stream()</span>
+<span class="fc" id="L45">                    .map(PetMapper::toDTO)</span>
+<span class="fc" id="L46">                    .toList();</span>
+
+<span class="fc" id="L48">            return ResponseEntity.ok(pets);</span>
+<span class="fc" id="L49">        } catch (Exception e) {</span>
+<span class="fc" id="L50">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/pets/available&quot;)
+    public ResponseEntity&lt;List&lt;PetDTO&gt;&gt; getAvailablePets() {
+        try {
+<span class="fc" id="L57">            List&lt;PetDTO&gt; pets = petRepository.findByStatus(&quot;available&quot;)</span>
+<span class="fc" id="L58">                    .stream()</span>
+<span class="fc" id="L59">                    .map(PetMapper::toDTO)</span>
+<span class="fc" id="L60">                    .toList();</span>
+
+<span class="fc" id="L62">            return ResponseEntity.ok(pets);</span>
+<span class="fc" id="L63">        } catch (Exception e) {</span>
+<span class="fc" id="L64">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/pets/{id}&quot;)
+    public ResponseEntity&lt;PetDTO&gt; getPetById(@PathVariable Integer id) {
+        try {
+<span class="fc" id="L71">            Optional&lt;Pet&gt; pet = petRepository.findById(id);</span>
+
+<span class="fc" id="L73">            return pet.map(value -&gt; ResponseEntity.ok(PetMapper.toDTO(value)))</span>
+<span class="fc" id="L74">                    .orElseGet(() -&gt; ResponseEntity.notFound().build());</span>
+
+<span class="fc" id="L76">        } catch (Exception e) {</span>
+<span class="fc" id="L77">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PutMapping(&quot;/pets/{id}&quot;)
+    public ResponseEntity&lt;?&gt; updatePet(@PathVariable Integer id, @RequestBody PetDTO dto) {
+        try {
+<span class="fc" id="L84">            Optional&lt;Pet&gt; petOpt = petRepository.findById(id);</span>
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (petOpt.isEmpty()) {</span>
+<span class="fc" id="L87">                return ResponseEntity.notFound().build();</span>
+            }
+
+<span class="fc" id="L90">            Pet existingPet = petOpt.get();</span>
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (dto.getName() != null) existingPet.setName(dto.getName());</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (dto.getSpecies() != null) existingPet.setSpecies(dto.getSpecies());</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (dto.getBreed() != null) existingPet.setBreed(dto.getBreed());</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            if (dto.getAge() != null) existingPet.setAge(dto.getAge());</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (dto.getGender() != null) existingPet.setGender(dto.getGender());</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">            if (dto.getLocation() != null) existingPet.setLocation(dto.getLocation());</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            if (dto.getPhotos() != null) existingPet.setPhotos(dto.getPhotos());</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (dto.getStatus() != null) existingPet.setStatus(dto.getStatus());</span>
+
+<span class="fc" id="L101">            Pet updated = petRepository.save(existingPet);</span>
+
+<span class="fc" id="L103">            return ResponseEntity.ok(PetMapper.toDTO(updated));</span>
+
+<span class="fc" id="L105">        } catch (Exception e) {</span>
+<span class="fc" id="L106">            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L107">            error.put(&quot;message&quot;, &quot;Error al actualizar mascota: &quot; + e.getMessage());</span>
+<span class="fc" id="L108">            return ResponseEntity.badRequest().body(error);</span>
+        }
+    }
+
+    @DeleteMapping(&quot;/pets/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deletePet(@PathVariable Integer id) {
+        try {
+<span class="fc" id="L115">            Optional&lt;Pet&gt; pet = petRepository.findById(id);</span>
+
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (pet.isEmpty()) {</span>
+<span class="fc" id="L118">                return ResponseEntity.notFound().build();</span>
+            }
+
+<span class="fc" id="L121">            petRepository.deleteById(id);</span>
+
+<span class="fc" id="L123">            Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L124">            response.put(&quot;message&quot;, &quot;Mascota eliminada exitosamente&quot;);</span>
+
+<span class="fc" id="L126">            return ResponseEntity.ok(response);</span>
+
+<span class="nc" id="L128">        } catch (Exception e) {</span>
+<span class="nc" id="L129">            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L130">            error.put(&quot;message&quot;, &quot;Error al eliminar mascota: &quot; + e.getMessage());</span>
+<span class="nc" id="L131">            return ResponseEntity.badRequest().body(error);</span>
+        }
+    }
+
+    @GetMapping(&quot;/pets/search&quot;)
+    public ResponseEntity&lt;List&lt;PetDTO&gt;&gt; searchPets(
+            @RequestParam(required = false) String species,
+            @RequestParam(required = false) String gender,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Integer age,
+            @RequestParam(defaultValue = &quot;available&quot;) String status) {
+        try {
+            List&lt;Pet&gt; pets;
+
+            // Caso 1: Todos los criterios
+<span class="pc bpc" id="L146" title="7 of 8 branches missed.">            if (species != null &amp;&amp; gender != null &amp;&amp; location != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L147">                pets = petRepository.findBySpeciesAndGenderAndLocationAndAgeAndStatus(species, gender, location, age, status);</span>
+            }
+            // Caso 2: Especie, Género, Ubicación
+<span class="pc bpc" id="L150" title="5 of 6 branches missed.">            else if (species != null &amp;&amp; gender != null &amp;&amp; location != null) {</span>
+<span class="nc" id="L151">                pets = petRepository.findBySpeciesAndGenderAndLocationAndStatus(species, gender, location, status);</span>
+            }
+            // Caso 3: Especie, Género, Edad
+<span class="pc bpc" id="L154" title="5 of 6 branches missed.">            else if (species != null &amp;&amp; gender != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L155">                pets = petRepository.findBySpeciesAndGenderAndAgeAndStatus(species, gender, age, status);</span>
+            }
+            // Caso 4: Especie, Ubicación, Edad
+<span class="pc bpc" id="L158" title="5 of 6 branches missed.">            else if (species != null &amp;&amp; location != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L159">                pets = petRepository.findBySpeciesAndLocationAndAgeAndStatus(species, location, age, status);</span>
+            }
+            // Caso 5: Género, Ubicación, Edad
+<span class="pc bpc" id="L162" title="5 of 6 branches missed.">            else if (gender != null &amp;&amp; location != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L163">                pets = petRepository.findByGenderAndLocationAndAgeAndStatus(gender, location, age, status);</span>
+            }
+            // Caso 6: Especie, Género
+<span class="pc bpc" id="L166" title="3 of 4 branches missed.">            else if (species != null &amp;&amp; gender != null) {</span>
+<span class="nc" id="L167">                pets = petRepository.findBySpeciesAndGenderAndStatus(species, gender, status);</span>
+            }
+            // Caso 7: Especie, Ubicación
+<span class="pc bpc" id="L170" title="3 of 4 branches missed.">            else if (species != null &amp;&amp; location != null) {</span>
+<span class="nc" id="L171">                pets = petRepository.findBySpeciesAndLocationAndStatus(species, location, status);</span>
+            }
+            // Caso 8: Especie, Edad
+<span class="pc bpc" id="L174" title="3 of 4 branches missed.">            else if (species != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L175">                pets = petRepository.findBySpeciesAndAgeAndStatus(species, age, status);</span>
+            }
+            // Caso 9: Género, Ubicación
+<span class="pc bpc" id="L178" title="3 of 4 branches missed.">            else if (gender != null &amp;&amp; location != null) {</span>
+<span class="nc" id="L179">                pets = petRepository.findByGenderAndLocationAndStatus(gender, location, status);</span>
+            }
+            // Caso 10: Género, Edad
+<span class="pc bpc" id="L182" title="3 of 4 branches missed.">            else if (gender != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L183">                pets = petRepository.findByGenderAndAgeAndStatus(gender, age, status);</span>
+            }
+            // Caso 11: Ubicación, Edad
+<span class="pc bpc" id="L186" title="3 of 4 branches missed.">            else if (location != null &amp;&amp; age != null) {</span>
+<span class="nc" id="L187">                pets = petRepository.findByLocationAndAgeAndStatus(location, age, status);</span>
+            }
+            // Caso 12: Solo Especie
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            else if (species != null) {</span>
+<span class="nc" id="L191">                pets = petRepository.findBySpeciesAndStatus(species, status);</span>
+            }
+            // Caso 13: Solo Género
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">            else if (gender != null) {</span>
+<span class="nc" id="L195">                pets = petRepository.findByGenderAndStatus(gender, status);</span>
+            }
+            // Caso 14: Solo Ubicación
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">            else if (location != null) {</span>
+<span class="nc" id="L199">                pets = petRepository.findByLocationAndStatus(location, status);</span>
+            }
+            // Caso 15: Solo Edad
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">            else if (age != null) {</span>
+<span class="nc" id="L203">                pets = petRepository.findByAgeAndStatus(age, status);</span>
+            }
+            // Caso 16: Solo Status (disponibles)
+            else {
+<span class="fc" id="L207">                pets = petRepository.findByStatus(status);</span>
+            }
+
+<span class="fc" id="L210">            return ResponseEntity.ok(</span>
+<span class="fc" id="L211">                pets.stream().map(PetMapper::toDTO).toList()</span>
+            );
+<span class="fc" id="L213">        } catch (Exception e) {</span>
+<span class="fc" id="L214">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
